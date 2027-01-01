@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>业务评测 · DataAgent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f8;color:#1d2d35;font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header,.row,.tools,.filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{background:#fff;border-bottom:1px solid #dee5e7;padding:16px max(20px,calc((100% - 1300px)/2))}
+h1,h2,h3,p{margin:0}h1{font-size:19px;font-weight:640}h1 span{color:#087265;margin-right:14px}
+h2{font-size:23px;line-height:1.5;margin:12px 0;overflow-wrap:anywhere}h3{font-size:14px;margin:14px 0 4px}
+.tools{margin-left:auto}.push{margin-left:auto}small,.hint{color:#576b76;font-size:13px}
+button,input,select,textarea{font:inherit;border:1px solid #ced9db;border-radius:7px;background:#fff;padding:7px 11px;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}button:hover:not(:disabled){background:#eaf5f3;color:#11594f}
+button:disabled,textarea:disabled{opacity:.55;cursor:default}button.primary{background:#086c60;color:white;border-color:#086c60}
+button.warn{color:#9e4a19;border-color:#dfc2aa}input#who{width:148px}
+:focus-visible{outline:3px solid #1b8e9e;outline-offset:2px}
+main{max-width:1340px;margin:22px auto;padding:0 20px;display:grid;grid-template-columns:316px minmax(0,1fr);gap:22px;align-items:start}
+aside,article{border:1px solid #dee5e7;background:#fff;border-radius:13px;min-width:0}
+aside{position:sticky;top:10px;padding:17px 14px 8px}
+article{padding:24px 28px;overflow-wrap:anywhere}progress{width:100%;accent-color:#087265;height:9px}
+.filters{margin:12px 0}.filters select{flex:auto;padding:6px 4px}.filters input{width:100%}
+#list{max-height:calc(100vh - 345px);min-height:150px;overflow:auto;margin-top:6px}
+#list button{display:block;width:100%;border:0;text-align:left;margin:2px 0;line-height:1.55}
+#list button[aria-current=true]{background:#e5f3ef;color:#075c53}
+#list span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list strong{font-size:12px;color:#637984}#list .approve strong{color:#04725e}#list .revise strong{color:#9e4a19}
+.tag{font-size:13px;background:#e8f4ef;color:#0b6656;padding:3px 9px;border-radius:5px}
+#context p{padding:7px 12px;background:#f5f7fa;margin:5px 0;white-space:pre-wrap}
+details{margin:20px 0;padding:13px 16px;border:1px solid #d9e3e6;border-radius:9px}
+summary{font-weight:600;color:#075f57}pre{background:#f3f6f8;padding:12px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace;margin:6px 0}
+.grid{overflow:auto;max-height:310px;border:1px solid #d9e3e6;border-radius:6px}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;padding:6px 11px;border-bottom:1px solid #e4eaec}th{position:sticky;top:0;background:#eaf2f4}td:first-child,th:first-child{text-align:left}
+textarea{width:100%;display:block;resize:vertical;min-height:75px;margin:7px 0 12px}
+#notice{font-size:13px;color:#086c60;min-height:24px;margin:10px 0}#notice.error{color:#a03321}
+footer{border-top:1px solid #e0e6e9;margin-top:12px;padding-top:16px}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:0 12px;gap:12px;margin:12px auto}article{padding:16px}aside{position:static}#list{min-height:0;max-height:108px}.tools{margin-left:0}h2{font-size:19px}header{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1><span>DataAgent</span>业务评测</h1>
+<div class="tools">
+<input id="who" aria-label="复核者代号" placeholder="复核者代号" maxlength="40" autocomplete="off">
+<button id="start">开始 / 继续</button>
+<input type="file" id="file" hidden accept=".json">
+<button id="load" disabled>导入草稿</button>
+<button id="backup" disabled>保存草稿</button>
+<button class="primary" id="csv" disabled>导出 CSV</button>
+</div>
+</header>
+<main>
+<aside>
+<div class="row"><b>评阅进度</b><strong class="push" id="count"></strong></div>
+<progress id="progress" aria-label="评阅进度"></progress>
+<p id="breakdown" class="hint"></p>
+<div class="filters">
+<input type="search" id="search" aria-label="查找样本" placeholder="搜索问题或编号">
+<select id="split" aria-label="样本分组"><option value="">全部分组</option><option value="dev">开发集</option><option value="holdout">保留集</option></select>
+<select id="state" aria-label="评阅状态"><option value="">全部状态</option><option value="pending">待复核</option><option value="approve">已同意</option><option value="revise">需退修</option></select>
+</div>
+<div class="row hint"><span id="found"></span><button id="reset" class="push">清除筛选</button></div>
+<nav id="list" aria-label="样本列表"></nav>
+</aside>
+<article>
+<div class="row"><b id="id"></b><span class="tag" id="category"></span><span class="push hint" id="scope"></span></div>
+<h2 id="question"></h2>
+<div id="context"></div>
+<p class="hint">数据范围为 2026 年 1 月至 6 月，相对日期以 6 月 30 日为准。</p>
+<p class="hint">请先独立判断问题是否可查、应该怎样查询，再展开核对 AI 起草的候选答案。</p>
+<details id="answer"><summary>查看候选答案</summary><div id="reference"></div></details>
+<div class="row"><label for="notes"><b>复核意见</b></label><span id="badge" class="tag push"></span></div>
+<textarea id="notes" maxlength="2000" disabled placeholder="可先记录自己的判断。退修时请说明需要修改的地方。"></textarea>
+<div class="row">
+<button id="approve" class="primary" disabled>同意</button>
+<button id="revise" class="warn" disabled>退修</button>
+<button id="undo" disabled>撤回决定</button>
+<span class="push hint" id="storage"></span>
+</div>
+<p role="status" aria-live="polite" id="notice"></p>
+<footer class="row">
+<button id="prev">上一题</button>
+<button id="next">下一题</button>
+<button class="push" id="pending">下一条待复核</button>
+</footer>
+<p class="hint" style="margin-top:15px">本页离线运行。复核者代号用于区分本机草稿。换设备前请保存草稿文件，导出的 CSV 仅提交已确认的决定。</p>
+</article>
+</main>
+<script type="application/json" id="dataset">__REVIEW_PAYLOAD__</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const {version,cases,header,cells} = JSON.parse($('dataset').textContent);
+const byId = new Map(cases.map(c=>[c.id,c]));
+const splitNames = {dev:'开发集',holdout:'保留集'};
+const groups = {single:'单指标',filters:'多指标与筛选',dialogue:'多轮追问',boundary:'业务边界'};
+const statuses = {pending:'待复核',approve:'已同意',revise:'需退修'};
+const labels = {paid_gmv:'销售额',paid_orders:'订单数',aov:'客单价',units:'销售件数',refund_amount:'退款额',
+    day:'日期',week:'周',month:'月',channel:'渠道',region:'地区',category:'品类'};
+let reviewer='', votes=new Map(), current=cases[0], visible=cases, inspected=false;
+const key=()=> 'dataagent-review-v1/'+version+'/'+reviewer;
+const item=c=>votes.get(c.id) || {decision:'pending',notes:''};
+const status=c=>item(c).decision;
+function add(parent, tag, value){
+    const node=document.createElement(tag);
+    node.textContent=value;
+    parent.append(node);
+    return node;
+}
+function notify(text, error=false){
+    $('notice').textContent=text;
+    $('notice').className=error?'error':'';
+}
+function draft(){
+    return JSON.stringify({version,reviewer,current:current?.id || cases[0].id,entries:[...votes]});
+}
+function restore(raw){
+    const data=JSON.parse(raw);
+    if(data.version!==version || data.reviewer!==reviewer || !byId.has(data.current)
+       || !Array.isArray(data.entries) || data.entries.length>cases.length) throw Error();
+    const restored=new Map();
+    for(const [id,entry] of data.entries){
+        if(!byId.has(id) || restored.has(id) || typeof entry.decision!=='string' || !Object.hasOwn(statuses,entry.decision)
+           || typeof entry.notes!=='string' || entry.notes.length>2000
+           || (entry.decision==='revise' && !entry.notes.trim())) throw Error();
+        restored.set(id,{decision:entry.decision,notes:entry.notes});
+    }
+    votes=restored;
+    current=byId.get(data.current);
+}
+function save(){
+    if(!reviewer) return;
+    try {
+        localStorage.setItem(key(),draft());
+        $('storage').textContent='本机已保存';
+    } catch {
+        $('storage').textContent='浏览器未保存，请下载草稿';
+    }
+}
+function describe(plan){
+    const d=plan.date_range;
+    const lines=[plan.metric_ids.map(m=>labels[m]).join('、'),d.start+' 至 '+d.end_exclusive+'（不含）'];
+    if(plan.dimensions.length) lines.push('按'+plan.dimensions.map(k=>labels[k]).join('、')+'分组');
+    for(const f of plan.filters) lines.push(labels[f.field]+'为'+[f.value].flat().join('、'));
+    for(const o of plan.order_by) lines.push(labels[o.field]+(o.direction==='asc'?'升序':'降序'));
+    if(plan.limit<200) lines.push('前 '+plan.limit+' 项');
+    return lines.join(' · ');
+}
+function reference(c){
+    const box=$('reference');
+    box.replaceChildren();
+    if(c.expected_route!=='query'){
+        add(box,'h3',c.expected_route==='clarify'?'需要澄清':'暂不支持');
+        add(box,'p',c.expected_policy);
+        add(box,'p','回复关键词 · '+c.required_keywords.join('、'));
+        return;
+    }
+    const chart={metric:'指标卡',table:'表格',line:'折线图',bar:'柱状图'};
+    add(box,'h3','可查询 · '+chart[c.expected_chart]+' · '+(c.ordered?'核对行顺序':'行顺序不限'));
+    add(box,'p','行数上限 '+c.limit+' · '+(c.truncated?'有截断':'无截断'));
+    if(c.snapshot.endsWith('gap-v1')) add(box,'p','空结果副本已移除 6 月 30 日记录。');
+    add(box,'h3','参考 SQL');
+    add(box,'pre',c.reference_sql.replace(/ (FROM|WHERE|GROUP BY|ORDER BY|LIMIT|HAVING) /g,'\n$1 '));
+    add(box,'p','绑定参数 · '+JSON.stringify(c.params));
+    add(box,'h3','预期结果 · '+c.expected_rows.length+' 行');
+    if(!c.expected_rows.length){add(box,'p','应返回空表，不生成零值记录。');return}
+    const wrap=add(box,'div','');
+    wrap.className='grid';
+    const table=add(wrap,'table','');
+    const head=table.createTHead().insertRow();
+    const offset=c.expected_columns.length-c.expected_units.length;
+    c.expected_columns.forEach((name,i)=>add(head,'th',(labels[name]||name)+(i<offset?'':' ('+c.expected_units[i-offset]+')')));
+    const body=table.createTBody();
+    for(const row of c.expected_rows){
+        const tr=body.insertRow();
+        row.forEach(v=>add(tr,'td',v===null?'NULL':v));
+    }
+}
+function controls(){
+    const ready=Boolean(reviewer && current);
+    $('notes').disabled=!ready;
+    $('notes').readOnly=ready && status(current)!=='pending';
+    $('approve').disabled=$('revise').disabled=!ready || !inspected || $('notes').readOnly;
+    $('undo').disabled=!ready || status(current)==='pending';
+    $('badge').textContent=current?statuses[status(current)]:'';
+    $('prev').disabled=!current || visible.indexOf(current)===0;
+    $('next').disabled=!current || visible.indexOf(current)===visible.length-1;
+    $('pending').disabled=!visible.some(c=>status(c)==='pending' && c!==current);
+    $('load').disabled=$('backup').disabled=!reviewer;
+}
+function progress(){
+    const totals={pending:0,approve:0,revise:0};
+    cases.forEach(c=>totals[status(c)]++);
+    const done=totals.approve+totals.revise;
+    $('progress').max=cases.length;
+    $('progress').value=done;
+    $('count').textContent=done+' / '+cases.length;
+    $('breakdown').textContent='同意 '+totals.approve+'　退修 '+totals.revise+'　待复核 '+totals.pending;
+    $('csv').disabled=!reviewer || !done;
+}
+function list(){
+    const query=$('search').value.toLowerCase().trim();
+    visible=cases.filter(c=>(!$('split').value || $('split').value===c.split)
+        && (!$('state').value || $('state').value===status(c))
+        && (c.id+' '+c.question).toLowerCase().includes(query));
+    $('found').textContent='共 '+visible.length+' 条';
+    $('list').replaceChildren();
+    if(!visible.includes(current)) current=visible[0];
+    for(const c of visible){
+        const button=add($('list'),'button','');
+        button.className=status(c);
+        button.setAttribute('aria-current',String(c===current));
+        add(button,'strong',c.id+'　'+statuses[status(c)]);
+        add(button,'span',c.question);
+        button.onclick=()=>openCase(c);
+    }
+    progress();
+}
+function show(){
+    inspected=false;
+    $('answer').open=false;
+    $('answer').hidden=!current;
+    $('reference').replaceChildren();
+    $('context').replaceChildren();
+    $('id').textContent=current?.id||'';
+    $('category').textContent=current?splitNames[current.split]+' · '+groups[current.category]:'';
+    $('scope').textContent=current?current.workspace+' / '+current.dataset+' · '+current.snapshot+' · 语义 v'+current.semantic_version:'';
+    $('notes').value=current?item(current).notes:'';
+    $('question').textContent=current?.question||'没有匹配的样本，请调整筛选条件';
+    if(current?.context.length){
+        add($('context'),'h3','前置对话');
+        for(const turn of current.context){
+            add($('context'),'p','用户　'+turn.question+'\n'+(turn.confirmed_plan?
+                '已确认　'+describe(turn.confirmed_plan):'待澄清　'+turn.clarification));
+        }
+    }
+    controls();
+    const active=$('list').querySelector('[aria-current=true]');
+    if(active) $('list').scrollTop=active.offsetTop-$('list').offsetTop-45;
+    notify(!reviewer?'请填写复核者代号，再点击“开始 / 继续”。':current?
+        ($('notes').readOnly?'若需修改意见，请先撤回决定。':'展开候选答案后即可提交决定。'):'');
+}
+function openCase(c){
+    current=c;
+    list();show();
+    if(c) save();
+}
+function reset(){
+    for(const id of ['search','split','state']) $(id).value='';
+    list();show();
+}
+
+$('start').onclick=()=>{
+    if(reviewer){
+        reviewer='';votes.clear();current=cases[0];
+        $('who').disabled=false;$('who').value='';$('storage').textContent='';
+        $('start').textContent='开始 / 继续';reset();return;
+    }
+    const name=$('who').value.trim();
+    if(!/^[\p{L}\p{N}][\p{L}\p{N}._-]{0,39}$/u.test(name)){
+        notify('代号应以汉字、字母或数字开头，可包含点、短横线和下划线。',true);return;
+    }
+    reviewer=name;
+    let raw;
+    try{ raw=localStorage.getItem(key()); }catch{ $('storage').textContent='请手动保存草稿'; }
+    if(raw){
+        try{ restore(raw); }catch{
+            reviewer='';notify('本地草稿无法读取，请使用其他代号或恢复有效备份。',true);return;
+        }
+    }
+    $('who').disabled=true;
+    $('start').textContent='切换复核者';
+    reset();
+    if(raw) notify('已恢复此代号的本地草稿。');
+};
+$('who').onkeydown=e=>{if(e.key==='Enter') $('start').click()};
+$('answer').ontoggle=()=>{
+    if($('answer').open && current){
+        reference(current);
+        inspected=true;
+        controls();
+        if(reviewer && !$('notes').readOnly) notify('核对问题、口径和候选答案后再作决定。');
+    }
+};
+for(const id of ['split','state','search']) $(id).oninput=()=>{list();show()};
+$('reset').onclick=reset;
+$('prev').onclick=()=>openCase(visible[visible.indexOf(current)-1]);
+$('next').onclick=()=>openCase(visible[visible.indexOf(current)+1]);
+$('pending').onclick=()=>{
+    const index=visible.indexOf(current);
+    openCase([...visible.slice(index+1),...visible.slice(0,index)].find(c=>status(c)==='pending'));
+};
+$('notes').oninput=()=>{
+    const entry=item(current);
+    votes.set(current.id,{decision:entry.decision,notes:$('notes').value});
+    save();
+};
+function decide(decision){
+    const notes=$('notes').value.trim();
+    if(decision==='revise' && !notes){notify('请填写退修意见。',true);$('notes').focus();return}
+    const id=current.id;
+    votes.set(id,{decision,notes});
+    list();show();save();
+    notify(id+' · '+(decision==='pending'?'已撤回决定':statuses[decision]+'。修改前请先撤回决定。'));
+}
+$('approve').onclick=()=>decide('approve');
+$('revise').onclick=()=>decide('revise');
+$('undo').onclick=()=>decide('pending');
+function download(type,ext,text){
+    const url=URL.createObjectURL(new Blob([text],{type}));
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='review-'+version.slice(0,10)+'-'+reviewer+'.'+ext;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('backup').onclick=()=>download('application/json','json',draft());
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+    const file=e.target.files[0];
+    if(!file) return;
+    e.target.value='';
+    try{
+        if(file.size>2*1024*1024) throw Error();
+        const raw=await file.text();
+        if(votes.size && !confirm('导入将替换当前复核者的本地草稿，是否继续？')) return;
+        restore(raw);
+        reset();save();notify('草稿已导入。');
+    }catch{notify('导入失败，请核对复核者、样本版本、分组和文件格式。',true)}
+};
+function quote(v){return '"'+v.replaceAll('"','""')+'"'}
+$('csv').onclick=()=>{
+    const lines=[header.map(quote).join(',')];
+    for(const [i,c] of cases.entries()){
+        const {decision,notes}=item(c);
+        const text=notes.trim();
+        if(decision==='revise' && !text){notify(c.id+' 需要填写退修意见。',true);return}
+        const safe=/^[=+\-@\t\r\n＝＋－＠]/u.test(text)?"'"+text:text;
+        const fields=decision==='pending'?['','','']:[reviewer,decision,safe];
+        lines.push([...cells[i],...fields].map(quote).join(','));
+    }
+    download('text/csv;charset=utf-8','csv','\ufeff'+lines.join('\r\n')+'\r\n');
+    notify('已导出本文件内所有已确认决定，未评审行保留为空。');
+};
+reset();
+</script>
+</body>
+</html>

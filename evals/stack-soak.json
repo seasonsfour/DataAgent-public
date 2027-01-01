@@ -1,0 +1,41 @@
+{
+  "created_at": "2026-12-30T09:21:29.778721+00:00",
+  "mode": "Docker Compose / PostgreSQL / Redis / Celery / mock",
+  "checks": [
+    "five_users_sse_result_and_latency"
+  ],
+  "complete": true,
+  "load": {
+    "users": 5,
+    "rounds": 53,
+    "elapsed_seconds": 364.66,
+    "requests": 265,
+    "successes": 265,
+    "errors": [],
+    "latency_ms": {
+      "submit": {
+        "p50": 49.11,
+        "p95": 79.47
+      },
+      "end_to_end": {
+        "p50": 645.94,
+        "p95": 685.1
+      },
+      "sql": {
+        "p50": 59,
+        "p95": 72
+      },
+      "queue": {
+        "p50": 133.75,
+        "p95": 265.67
+      },
+      "interpret": {
+        "p50": 0.0,
+        "p95": 1.0
+      }
+    },
+    "calls": 0,
+    "cost_micro_usd": 0,
+    "met": true
+  }
+}

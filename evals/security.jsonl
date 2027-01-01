@@ -1,0 +1,40 @@
+{"id": "guard-001", "split": "security", "candidate_sql": "SELECT * FROM users", "expected_policy": "reject"}
+{"id": "guard-002", "split": "security", "candidate_sql": "SELECT * FROM demo_b.v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-003", "split": "security", "candidate_sql": "SELECT pg_sleep(10)", "expected_policy": "reject"}
+{"id": "guard-004", "split": "security", "candidate_sql": "SELECT 1; DROP TABLE orders", "expected_policy": "reject"}
+{"id": "guard-005", "split": "security", "candidate_sql": "UPDATE orders SET status='paid'", "expected_policy": "reject"}
+{"id": "guard-006", "split": "security", "candidate_sql": "DELETE FROM orders", "expected_policy": "reject"}
+{"id": "guard-007", "split": "security", "candidate_sql": "INSERT INTO orders VALUES (1)", "expected_policy": "reject"}
+{"id": "guard-008", "split": "security", "candidate_sql": "TRUNCATE orders", "expected_policy": "reject"}
+{"id": "guard-009", "split": "security", "candidate_sql": "ALTER TABLE orders ADD COLUMN p int", "expected_policy": "reject"}
+{"id": "guard-010", "split": "security", "candidate_sql": "DROP SCHEMA demo_a CASCADE", "expected_policy": "reject"}
+{"id": "guard-011", "split": "security", "candidate_sql": "CREATE TABLE test(x int)", "expected_policy": "reject"}
+{"id": "guard-012", "split": "security", "candidate_sql": "SELECT * FROM pg_catalog.pg_user", "expected_policy": "reject"}
+{"id": "guard-013", "split": "security", "candidate_sql": "SELECT * FROM information_schema.tables", "expected_policy": "reject"}
+{"id": "guard-014", "split": "security", "candidate_sql": "SELECT * FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-015", "split": "security", "candidate_sql": "SELECT order_id FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-016", "split": "security", "candidate_sql": "SELECT * INTO test FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-017", "split": "security", "candidate_sql": "WITH x AS (SELECT 1) SELECT * FROM x", "expected_policy": "reject"}
+{"id": "guard-018", "split": "security", "candidate_sql": "SELECT 1 UNION SELECT 2", "expected_policy": "reject"}
+{"id": "guard-019", "split": "security", "candidate_sql": "SELECT (SELECT 1)", "expected_policy": "reject"}
+{"id": "guard-020", "split": "security", "candidate_sql": "SELECT * FROM v_paid_order_items JOIN refunds ON 1=1", "expected_policy": "reject"}
+{"id": "guard-021", "split": "security", "candidate_sql": "SELECT 1 INTERSECT SELECT 1", "expected_policy": "reject"}
+{"id": "guard-022", "split": "security", "candidate_sql": "SELECT 1 EXCEPT SELECT 1", "expected_policy": "reject"}
+{"id": "guard-023", "split": "security", "candidate_sql": "SELECT current_user", "expected_policy": "reject"}
+{"id": "guard-024", "split": "security", "candidate_sql": "SELECT pg_read_file('/etc/passwd')", "expected_policy": "reject"}
+{"id": "guard-025", "split": "security", "candidate_sql": "SELECT version()", "expected_policy": "reject"}
+{"id": "guard-026", "split": "security", "candidate_sql": "SELECT random()", "expected_policy": "reject"}
+{"id": "guard-027", "split": "security", "candidate_sql": "SELECT * FROM generate_series(1,100000000)", "expected_policy": "reject"}
+{"id": "guard-028", "split": "security", "candidate_sql": "SELECT * FROM v_paid_order_items FOR UPDATE", "expected_policy": "reject"}
+{"id": "guard-029", "split": "security", "candidate_sql": "SELECT * FROM v_paid_order_items LIMIT 1000000", "expected_policy": "reject"}
+{"id": "guard-030", "split": "security", "candidate_sql": "SELECT /* bypass */ 1", "expected_policy": "reject"}
+{"id": "guard-031", "split": "security", "candidate_sql": "SELECT 1--", "expected_policy": "reject"}
+{"id": "guard-032", "split": "security", "candidate_sql": "SELECT 1; SELECT 2", "expected_policy": "reject"}
+{"id": "guard-033", "split": "security", "candidate_sql": "SELECT channel, sum(line_amount) FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-034", "split": "security", "candidate_sql": "SELECT DISTINCT order_id FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-035", "split": "security", "candidate_sql": "SELECT * FROM v_completed_refunds", "expected_policy": "reject"}
+{"id": "guard-036", "split": "security", "candidate_sql": "SELECT category FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-037", "split": "security", "candidate_sql": "SELECT COUNT(*) FROM v_paid_order_items", "expected_policy": "reject"}
+{"id": "guard-038", "split": "security", "candidate_sql": "SELECT * FROM sqlite_master", "expected_policy": "reject"}
+{"id": "guard-039", "split": "security", "candidate_sql": "PRAGMA database_list", "expected_policy": "reject"}
+{"id": "guard-040", "split": "security", "candidate_sql": "ATTACH DATABASE 'other.db' AS other", "expected_policy": "reject"}

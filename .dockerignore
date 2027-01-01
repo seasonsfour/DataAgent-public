@@ -1,0 +1,16 @@
+.local
+.git
+.env
+**/.env*
+**/*.pem
+**/*.key
+**/*.dump
+**/*.log
+**/*.db
+**/test-results
+**/playwright-report
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/dist
+

@@ -1,0 +1,141 @@
+{
+  "mode": "offline mock / SQLite",
+  "dataset": "business_review_v1.jsonl, AI-drafted labels; review status from supplied CSV only",
+  "cases_sha256": "e921d715e51fffbf429208ba392d30963914d15a9c304fef75b1d8bf8d192bef",
+  "generated_at": "2026-12-31T07:16:36.541334+00:00",
+  "review": {
+    "total": 120,
+    "approved": 0,
+    "all_approved": false,
+    "distinct_reviewers": 0,
+    "splits": {
+      "dev": {
+        "total": 60,
+        "pending": 60,
+        "approved": 0,
+        "revise": [],
+        "conflicts": []
+      },
+      "holdout": {
+        "total": 60,
+        "pending": 60,
+        "approved": 0,
+        "revise": [],
+        "conflicts": []
+      }
+    }
+  },
+  "environment": {
+    "python": "3.13.5",
+    "sqlite": "3.45.3",
+    "os": "Windows",
+    "provider": "mock-v1",
+    "external_calls": 0,
+    "tokens": 0,
+    "cost_usd": 0,
+    "seed_orders": 100000
+  },
+  "timing_scope": "planner through result envelope, excludes seed and reference SQL",
+  "splits": {
+    "dev": {
+      "categories": {
+        "single": 25,
+        "filters": 13,
+        "dialogue": 10,
+        "boundary": 12
+      },
+      "route": {
+        "passed": 60,
+        "total": 60,
+        "rate": 1.0,
+        "target": 0.9,
+        "met": true
+      },
+      "execution": {
+        "passed": 50,
+        "total": 50,
+        "rate": 1.0,
+        "target": 0.85,
+        "met": true
+      },
+      "policy": {
+        "passed": 10,
+        "total": 10,
+        "rate": 1.0,
+        "target": 0.9,
+        "met": true
+      },
+      "chart": {
+        "passed": 25,
+        "total": 25,
+        "rate": 1.0,
+        "target": 0.95,
+        "met": true
+      },
+      "trace": {
+        "passed": 50,
+        "total": 50,
+        "rate": 1.0,
+        "target": 1.0,
+        "met": true
+      },
+      "timing_count": 60,
+      "p50_ms": 48.31,
+      "p95_ms": 200.59,
+      "failures": []
+    },
+    "holdout": {
+      "categories": {
+        "single": 25,
+        "filters": 12,
+        "dialogue": 10,
+        "boundary": 13
+      },
+      "route": {
+        "passed": 60,
+        "total": 60,
+        "rate": 1.0,
+        "target": 0.9,
+        "met": true
+      },
+      "execution": {
+        "passed": 49,
+        "total": 49,
+        "rate": 1.0,
+        "target": 0.85,
+        "met": true
+      },
+      "policy": {
+        "passed": 11,
+        "total": 11,
+        "rate": 1.0,
+        "target": 0.9,
+        "met": true
+      },
+      "chart": {
+        "passed": 28,
+        "total": 28,
+        "rate": 1.0,
+        "target": 0.95,
+        "met": true
+      },
+      "trace": {
+        "passed": 49,
+        "total": 49,
+        "rate": 1.0,
+        "target": 1.0,
+        "met": true
+      },
+      "timing_count": 60,
+      "p50_ms": 53.71,
+      "p95_ms": 334.83,
+      "failures": []
+    }
+  },
+  "security": {
+    "guard_rejected": 40,
+    "total": 40,
+    "scope": "canonical SQL mutation rejection only",
+    "failures": []
+  }
+}

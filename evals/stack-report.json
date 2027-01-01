@@ -1,0 +1,17 @@
+{
+  "created_at": "2026-12-30T05:52:12.163784+00:00",
+  "mode": "Docker Compose / PostgreSQL / Redis / Celery / mock",
+  "checks": [
+    "reader_roles_acl_and_canonical_queries",
+    "two_workspaces_browser_api_sse_idempotency",
+    "queued_cancel_with_worker_offline",
+    "sigkill_running_worker_lease_retry_once_single_terminal",
+    "cancel_during_execution_no_result",
+    "postgres_statement_timeout",
+    "analytics_db_outage_and_recovery",
+    "redis_unavailable_durable_submit_and_redelivery",
+    "scoped_alerts",
+    "redis_limit_survives_api_restart"
+  ],
+  "complete": true
+}

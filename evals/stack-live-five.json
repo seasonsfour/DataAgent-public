@@ -1,0 +1,41 @@
+{
+  "created_at": "2026-12-30T09:28:11.904458+00:00",
+  "mode": "Docker Compose / PostgreSQL / Redis / Celery / deepseek-flash",
+  "checks": [
+    "five_users_sse_result_and_latency"
+  ],
+  "complete": true,
+  "load": {
+    "users": 5,
+    "rounds": 1,
+    "elapsed_seconds": 4.85,
+    "requests": 5,
+    "successes": 5,
+    "errors": [],
+    "latency_ms": {
+      "submit": {
+        "p50": 178.85,
+        "p95": 182.54
+      },
+      "end_to_end": {
+        "p50": 3321.27,
+        "p95": 4850.81
+      },
+      "sql": {
+        "p50": 79,
+        "p95": 92
+      },
+      "queue": {
+        "p50": 2356.95,
+        "p95": 3248.79
+      },
+      "interpret": {
+        "p50": 929.0,
+        "p95": 1658.0
+      }
+    },
+    "calls": 5,
+    "cost_micro_usd": 3205,
+    "met": true
+  }
+}

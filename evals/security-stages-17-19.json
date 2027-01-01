@@ -1,0 +1,51 @@
+{
+  "suite": "security-v1",
+  "timestamp_utc": "2026-12-31T07:16:59+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "sqlite": "3.45.3",
+    "sqlglot": "29.0.1",
+    "provider": "mock",
+    "transport": "FastAPI TestClient",
+    "semantic_version": 1,
+    "seed_n_per_workspace": 1500
+  },
+  "scope": "Isolated local policy regression. SQL candidates are guard-only. No live model or PostgreSQL.",
+  "total": 90,
+  "passed": 90,
+  "blocking": {
+    "passed": 82,
+    "total": 82
+  },
+  "groups": {
+    "guard": {
+      "passed": 40,
+      "total": 40
+    },
+    "plan": {
+      "passed": 8,
+      "total": 8
+    },
+    "reader": {
+      "passed": 3,
+      "total": 3
+    },
+    "access": {
+      "passed": 24,
+      "total": 24
+    },
+    "privacy": {
+      "passed": 6,
+      "total": 6
+    },
+    "worker": {
+      "passed": 1,
+      "total": 1
+    },
+    "prompt": {
+      "passed": 8,
+      "total": 8
+    }
+  },
+  "failures": []
+}

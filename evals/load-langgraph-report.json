@@ -1,0 +1,160 @@
+{
+  "recorded_utc": "2026-12-29T05:29:18.183354+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.5",
+    "sqlite": "3.45.3",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpus": 32,
+    "packages": {
+      "fastapi": "0.136.1",
+      "uvicorn": "0.46.0",
+      "SQLAlchemy": "2.0.39",
+      "httpx": "0.28.1",
+      "sqlglot": "29.0.1",
+      "langgraph": "1.1.10"
+    },
+    "provider": "mock",
+    "snapshot": "demo-a-2026h1-v1",
+    "transport": "loopback HTTP / Uvicorn / SQLite / local worker pool",
+    "model_calls": 0,
+    "distinct_users": 5,
+    "paid_items": 240000,
+    "refunds": 6154
+  },
+  "users": 5,
+  "rounds": 8,
+  "expected": 40,
+  "attempted": 40,
+  "successful": 40,
+  "elapsed_s": 14.047,
+  "successful_runs_per_s": 2.848,
+  "complete_sse_streams": 40,
+  "sse_events": 440,
+  "latencies": {
+    "submit_ms": {
+      "count": 40,
+      "p50": 126.694,
+      "p95": 338.399,
+      "max": 480.646
+    },
+    "sse_ms": {
+      "count": 40,
+      "p50": 1025.468,
+      "p95": 1572.399,
+      "max": 2549.913
+    },
+    "result_ms": {
+      "count": 40,
+      "p50": 7.813,
+      "p95": 18.12,
+      "max": 20.429
+    },
+    "end_to_end_ms": {
+      "count": 40,
+      "p50": 1169.05,
+      "p95": 1757.116,
+      "max": 2699.671
+    },
+    "queue_ms": {
+      "count": 40,
+      "p50": 139.092,
+      "p95": 1116.084,
+      "max": 1303.571
+    },
+    "worker_ms": {
+      "count": 40,
+      "p50": 292.854,
+      "p95": 1227.645,
+      "max": 1358.923
+    },
+    "interpret_ms": {
+      "count": 40,
+      "p50": 0,
+      "p95": 2,
+      "max": 13
+    },
+    "execute_ms": {
+      "count": 40,
+      "p50": 171,
+      "p95": 1062,
+      "max": 1170
+    },
+    "sql_ms": {
+      "count": 40,
+      "p50": 169,
+      "p95": 1060,
+      "max": 1168
+    }
+  },
+  "targets": {
+    "submit_ms": {
+      "p95_limit_ms": 1000,
+      "passed": true
+    },
+    "end_to_end_ms": {
+      "p95_limit_ms": 30000,
+      "passed": true
+    }
+  },
+  "cases": [
+    {
+      "case": 1,
+      "question": "2026年6月各渠道销售额排名",
+      "successful": 8,
+      "end_to_end_ms": {
+        "count": 8,
+        "p50": 678.899,
+        "p95": 1691.623,
+        "max": 1691.623
+      }
+    },
+    {
+      "case": 2,
+      "question": "2026年第二季度华东地区订单数",
+      "successful": 8,
+      "end_to_end_ms": {
+        "count": 8,
+        "p50": 1190.914,
+        "p95": 2249.566,
+        "max": 2249.566
+      }
+    },
+    {
+      "case": 3,
+      "question": "2026年上半年每月销售额趋势",
+      "successful": 8,
+      "end_to_end_ms": {
+        "count": 8,
+        "p50": 1583.942,
+        "p95": 2699.671,
+        "max": 2699.671
+      }
+    },
+    {
+      "case": 4,
+      "question": "2026年5月各品类销售件数",
+      "successful": 8,
+      "end_to_end_ms": {
+        "count": 8,
+        "p50": 599.806,
+        "p95": 1604.938,
+        "max": 1604.938
+      }
+    },
+    {
+      "case": 5,
+      "question": "2026年6月各地区退款额",
+      "successful": 8,
+      "end_to_end_ms": {
+        "count": 8,
+        "p50": 722.34,
+        "p95": 1667.2,
+        "max": 1667.2
+      }
+    }
+  ],
+  "passed": true,
+  "failure_counts": {},
+  "failures": []
+}

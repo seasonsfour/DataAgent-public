@@ -1,0 +1,3 @@
+-r ../backend/requirements-local.txt
+sqlglot>=27,<30
+python-dotenv>=1,<2

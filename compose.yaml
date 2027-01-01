@@ -1,0 +1,121 @@
+services:
+  app-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dataagent
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD}
+      POSTGRES_DB: dataagent
+    volumes: [app-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U dataagent -d dataagent"]
+      interval: 3s
+      retries: 20
+    networks: [appnet]
+  analytics-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: ${ANALYTICS_DB_PASSWORD:?set ANALYTICS_DB_PASSWORD}
+      POSTGRES_DB: analytics
+      DEMO_A_READER_PASSWORD: ${DEMO_A_READER_PASSWORD:?set reader A password}
+      DEMO_B_READER_PASSWORD: ${DEMO_B_READER_PASSWORD:?set reader B password}
+    volumes:
+      - analytics-data:/var/lib/postgresql/data
+      - ./analytics/schema/schema.sql:/seed/schema.sql:ro
+      - ./analytics/schema/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U analytics -d analytics"]
+      interval: 5s
+      retries: 40
+    networks: [analyticsnet]
+  redis:
+    image: redis:7-alpine
+    networks: [appnet]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 10
+  migration:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      APP_DATABASE_URL: postgresql+psycopg://dataagent:${APP_DB_PASSWORD}@app-postgres:5432/dataagent
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      DEMO_PASSWORD: ${DEMO_PASSWORD}
+    command: ["sh","-c","alembic upgrade head && python -m app.seed"]
+    depends_on:
+      app-postgres: {condition: service_healthy}
+    networks: [appnet]
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment: &common
+      APP_DATABASE_URL: postgresql+psycopg://dataagent:${APP_DB_PASSWORD}@app-postgres:5432/dataagent
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY}
+      REDIS_BROKER_URL: redis://redis:6379/0
+      TRUST_NGINX: "true"
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      SECURE_COOKIE: ${SECURE_COOKIE:-false}
+    depends_on:
+      migration: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    networks: [appnet, webnet]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      retries: 10
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      <<: *common
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      READER_HOSTS: ${READER_HOSTS:-analytics-postgres:5432}
+      EXTRA_READERS_JSON: ${EXTRA_READERS_JSON:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_INPUT_USD_PER_MILLION: ${LLM_INPUT_USD_PER_MILLION:-}
+      LLM_OUTPUT_USD_PER_MILLION: ${LLM_OUTPUT_USD_PER_MILLION:-}
+      LLM_DAILY_BUDGET_USD: ${LLM_DAILY_BUDGET_USD:-}
+      DEMO_A_READER_DSN: postgresql://demo_a_reader:${DEMO_A_READER_PASSWORD}@analytics-postgres:5432/analytics
+      DEMO_B_READER_DSN: postgresql://demo_b_reader:${DEMO_B_READER_PASSWORD}@analytics-postgres:5432/analytics
+    command: ["celery","-A","app.worker:celery_app","worker","--concurrency=2","--loglevel=INFO"]
+    depends_on:
+      migration: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      analytics-postgres: {condition: service_healthy}
+    networks: [appnet,analyticsnet,modelnet]
+  reconciler:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment: *common
+    command: ["python","-m","app.reconciler"]
+    depends_on:
+      migration: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    networks: [appnet]
+  nginx:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["127.0.0.1:${DATAAGENT_PORT:-8080}:80"]
+    depends_on:
+      api: {condition: service_healthy}
+    networks: [webnet]
+volumes:
+  app-data:
+  analytics-data:
+networks:
+  webnet:
+  modelnet:
+  appnet:
+    internal: true
+  analyticsnet:
+    internal: true
+
+

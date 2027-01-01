@@ -1,0 +1,55 @@
+{
+  "scope": "Synthetic synonym regression, terms overlap encoder training. Not an independent evaluation.",
+  "lexical": {
+    "top1": 7,
+    "n": 20,
+    "failures": [
+      "本月营业额表现",
+      "当季流水如何",
+      "实付金额合计",
+      "有几笔交易",
+      "按地区统计成交多少单",
+      "上个月出货量",
+      "售出数量统计",
+      "今天卖了几件",
+      "一单多少钱呢",
+      "单笔消费水平",
+      "平均每单开销",
+      "一共退还货款多少",
+      "本周返款情况"
+    ]
+  },
+  "hybrid": {
+    "top1": 20,
+    "n": 20,
+    "failures": []
+  },
+  "additional_paraphrases": {
+    "lexical": {
+      "top1": 4,
+      "n": 15,
+      "failures": [
+        "商店收了多少钱",
+        "昨日交易总值",
+        "完成支付的单子有几个",
+        "买卖一共多少次",
+        "货物卖出了多少",
+        "成交商品总件量",
+        "一笔订单平均要花多少钱",
+        "每个单子平均消费几元",
+        "按订单算平均金额",
+        "原路返还多少钱",
+        "给买家退回了几元"
+      ]
+    },
+    "hybrid": {
+      "top1": 13,
+      "n": 15,
+      "failures": [
+        "昨日交易总值",
+        "货物卖出了多少"
+      ]
+    }
+  },
+  "document_hits": 5
+}
